@@ -6,21 +6,43 @@ document.addEventListener('DOMContentLoaded', () => {
   const homeFab = document.querySelector('.home-fab');
 
   if (menuToggle && sidebar && overlay) {
-    menuToggle.addEventListener('click', () => {
-      sidebar.classList.toggle('open');
-      overlay.classList.toggle('show');
-    });
+    const isOpen = () => sidebar.classList.contains('open');
 
-    overlay.addEventListener('click', () => {
+    const openDrawer = () => {
+      sidebar.classList.add('open');
+      overlay.classList.add('show');
+      menuToggle.setAttribute('aria-expanded', 'true');
+      // The drawer is visible from the first frame of its slide, so focus can
+      // move straight in.
+      const first = sidebar.querySelector('a, button');
+      if (first) first.focus();
+    };
+
+    const closeDrawer = (returnFocus) => {
       sidebar.classList.remove('open');
       overlay.classList.remove('show');
+      menuToggle.setAttribute('aria-expanded', 'false');
+      if (returnFocus) menuToggle.focus();
+    };
+
+    menuToggle.addEventListener('click', () => (isOpen() ? closeDrawer(false) : openDrawer()));
+    overlay.addEventListener('click', () => closeDrawer(true));
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isOpen()) {
+        e.preventDefault();
+        closeDrawer(true);
+      }
     });
 
     sidebar.querySelectorAll('.sidebar-link').forEach(link => {
-      link.addEventListener('click', () => {
-        sidebar.classList.remove('open');
-        overlay.classList.remove('show');
-      });
+      link.addEventListener('click', () => closeDrawer(false));
+    });
+
+    // Widening past the drawer breakpoint leaves the sidebar in place, so
+    // reset the drawer state rather than leave the overlay showing.
+    window.matchMedia('(min-width: 901px)').addEventListener('change', (e) => {
+      if (e.matches && isOpen()) closeDrawer(false);
     });
   }
 
@@ -60,12 +82,60 @@ document.addEventListener('DOMContentLoaded', () => {
     if (/^https?:\/\//.test(href)) return;
     if (getSlug(href) === currentSlug) {
       link.classList.add('active');
+      link.setAttribute('aria-current', 'page');
+    } else {
+      link.classList.remove('active');
+      link.removeAttribute('aria-current');
     }
   });
 
+  initScrollRegions();
   initCodeRain();
   loadUmami();
 });
+
+// ---------- Sideways-scrolling tables and code ----------
+// A table or code block wider than its column scrolls inside its own box.
+// While it overflows it takes keyboard focus (so the arrow keys can scroll
+// it) and is a region named after the nearest heading above it.
+function initScrollRegions() {
+  const boxes = document.querySelectorAll('.main-content .table-wrap, .main-content pre');
+  if (!boxes.length) return;
+
+  const headingFor = (el) => {
+    for (let n = el; n && !n.classList?.contains('main-content'); n = n.parentElement) {
+      for (let p = n.previousElementSibling; p; p = p.previousElementSibling) {
+        if (/^H[1-6]$/.test(p.tagName)) return p.textContent.trim();
+        const inner = p.querySelectorAll && p.querySelectorAll('h1, h2, h3, h4, h5, h6');
+        if (inner && inner.length) return inner[inner.length - 1].textContent.trim();
+      }
+    }
+    return document.title.split('|')[0].trim();
+  };
+
+  const update = (box) => {
+    if (box.scrollWidth > box.clientWidth + 1) {
+      if (box.getAttribute('tabindex') !== '0') {
+        const kind = box.tagName === 'PRE' ? 'Code' : 'Table';
+        box.setAttribute('tabindex', '0');
+        box.setAttribute('role', 'region');
+        box.setAttribute('aria-label', `${kind}: ${headingFor(box)}`);
+      }
+    } else if (box.hasAttribute('tabindex')) {
+      box.removeAttribute('tabindex');
+      box.removeAttribute('role');
+      box.removeAttribute('aria-label');
+    }
+  };
+
+  boxes.forEach(update);
+  if ('ResizeObserver' in window) {
+    const ro = new ResizeObserver((entries) => entries.forEach((e) => update(e.target)));
+    boxes.forEach((b) => ro.observe(b));
+  } else {
+    window.addEventListener('resize', () => boxes.forEach(update));
+  }
+}
 
 // ---------- UMAMI (cookieless analytics) ----------
 // The website ID is injected at deploy time from the UMAMI_WEBSITE_ID secret
@@ -94,6 +164,14 @@ function initCodeRain() {
 
   const columns = Math.floor(window.innerWidth / 40);
 
+  // Under reduced motion the words are placed but never fall. Otherwise the
+  // background (rain and clouds) drifts for 5 seconds and then stays put, so
+  // nothing keeps moving beside the notes (WCAG 2.2.2 Pause, Stop, Hide).
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduced) {
+    window.setTimeout(() => document.documentElement.classList.add('bg-still'), 5000);
+  }
+
   for (let i = 0; i < columns; i++) {
     const col = document.createElement('div');
     col.style.cssText = `
@@ -101,8 +179,8 @@ function initCodeRain() {
       top: ${-Math.random() * 100}%;
       left: ${(i / columns) * 100}%;
       writing-mode: vertical-rl;
-      animation: rain ${15 + Math.random() * 20}s linear infinite;
-      animation-delay: ${-Math.random() * 20}s;
+      ${reduced ? '' : `animation: rain ${15 + Math.random() * 20}s linear infinite;
+      animation-delay: ${-Math.random() * 20}s;`}
     `;
 
     const count = 8 + Math.floor(Math.random() * 12);

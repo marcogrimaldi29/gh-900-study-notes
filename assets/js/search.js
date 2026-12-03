@@ -43,7 +43,7 @@
             placeholder="Search every page: GitHub Flow, SCIM, Codespaces…"
             autocomplete="off" spellcheck="false"
             role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list">
-          <button type="button" class="sm-close" aria-label="Close search">Esc</button>
+          <button type="button" class="sm-close" aria-label="Esc: close search">Esc</button>
         </div>
         <p class="sm-status" role="status" aria-live="polite"></p>
         <ul class="sm-results" id="search-results" role="listbox" aria-label="Search results"></ul>
@@ -255,17 +255,21 @@
       return (start > 0 ? '…' : '') + rec.text.slice(start, end) + (end < rec.text.length ? '…' : '');
     }
 
+    // Each result link is itself the listbox option. The links are out of the
+    // Tab order: focus stays in the input, and the arrow keys move the active
+    // option through aria-activedescendant.
     function setActive(next) {
       const items = Array.from(list.querySelectorAll('.sm-hit'));
       if (!items.length) return;
       active = (next + items.length) % items.length;
       items.forEach((li, i) => {
         const on = i === active;
+        const opt = li.firstElementChild;
         li.classList.toggle('active', on);
-        li.setAttribute('aria-selected', String(on));
+        opt.setAttribute('aria-selected', String(on));
         if (on) {
           li.scrollIntoView({ block: 'nearest' });
-          input.setAttribute('aria-activedescendant', li.id);
+          input.setAttribute('aria-activedescendant', opt.id);
         }
       });
     }
@@ -303,12 +307,14 @@
       hits.forEach((rec, i) => {
         const li = document.createElement('li');
         li.className = 'sm-hit';
-        li.id = `sm-hit-${i}`;
-        li.setAttribute('role', 'option');
-        li.setAttribute('aria-selected', 'false');
+        li.setAttribute('role', 'none');
 
         const a = document.createElement('a');
         a.href = rec.url + rec.hash;
+        a.id = `sm-hit-${i}`;
+        a.setAttribute('role', 'option');
+        a.setAttribute('aria-selected', 'false');
+        a.tabIndex = -1;
 
         const crumb = document.createElement('span');
         crumb.className = 'sm-crumb';

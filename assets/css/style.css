@@ -7,7 +7,9 @@
   --border-muted: #21262d;
   --text-primary: #e6edf3;
   --text-secondary: #8b949e;
-  --text-muted: #6e7681;
+  /* Was #6e7681, which fell below 4.5:1 on every surface (3.31:1 on the
+     sidebar badges). #8b949e reaches 4.95:1 on --bg-card and more elsewhere. */
+  --text-muted: #8b949e;
   --accent-blue: #58a6ff;
   --accent-blue-emphasis: #1f6feb;
   --accent-green: #3fb950;
@@ -234,6 +236,9 @@ kbd {
   color: var(--text-primary);
 }
 
+/* The input has no outline of its own, so the whole field row shows focus. */
+.sm-field:focus-within { box-shadow: inset 0 0 0 2px var(--accent-blue-emphasis); }
+
 .sm-input::placeholder { color: var(--text-muted); }
 .sm-input::-webkit-search-cancel-button { display: none; }
 
@@ -300,9 +305,11 @@ kbd {
   overflow: hidden;
 }
 
+/* Highlighted words take the primary text colour, so they stay above 4.5:1
+   on the amber wash in the snippet and in the selected result. */
 .sm-results mark {
   background: rgba(210,153,34,.3);
-  color: inherit;
+  color: var(--text-primary);
   border-radius: 3px;
   padding: 0 1px;
 }
@@ -392,7 +399,9 @@ kbd {
   text-decoration: none;
   font-size: 14px;
   border-left: 2px solid transparent;
-  transition: all .15s;
+  /* Colours only: "all" also eased the inherited visibility, which kept the
+     links unfocusable for a moment after the drawer opened. */
+  transition: color .15s, background-color .15s, border-color .15s;
   white-space: nowrap;
 }
 
@@ -429,7 +438,9 @@ kbd {
 .main-content {
   flex: 1;
   margin-left: var(--sidebar-width);
-  padding: 40px 48px 80px;
+  /* Clear the fixed header: without the header height here, the breadcrumb
+     sat underneath it, hidden even when its link had keyboard focus. */
+  padding: calc(var(--header-height) + 40px) 48px 80px;
 }
 
 /* ── Typography ── */
@@ -468,6 +479,62 @@ p strong { color: var(--text-primary); }
 
 a { color: var(--link-color); text-decoration: none; }
 a:hover { text-decoration: underline; }
+
+/* Links inside running text are underlined, so they don't rely on colour
+   alone (blue against the grey body text is only 1.2:1). Links that are
+   components in their own right (cards, the TOC, resource lists, page-nav,
+   sidebar, footer columns and buttons) keep their own styling. */
+.main-content :is(p, li, td) a,
+.callout a,
+.disclaimer a,
+.footer-bottom a,
+.issue-note a {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  text-decoration-thickness: 1px;
+}
+
+.main-content :is(.page-toc, .resource-list) a { text-decoration: none; }
+.main-content :is(.page-toc, .resource-list) a:hover { text-decoration: underline; }
+
+/* ── Keyboard helpers ── */
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 200;
+  padding: 8px 14px;
+  border-radius: var(--radius);
+  background: var(--accent-blue-emphasis);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus { transform: none; outline: 2px solid #fff; outline-offset: 2px; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Skip-link target: focusable from script only, so no ring of its own. */
+.main-content:focus { outline: none; }
+
+/* Wide tables and code blocks that scroll sideways take focus (see main.js). */
+.table-wrap:focus-visible,
+pre:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
+}
 
 ul, ol { margin: 0 0 16px 24px; color: var(--text-secondary); }
 li { margin-bottom: 6px; }
@@ -604,6 +671,11 @@ code {
   color: var(--accent-cyan);
 }
 
+/* In prose, a long path such as .devcontainer/devcontainer.json may break
+   rather than run off a 320px screen. (Not in tables, where it would squeeze
+   the columns; those scroll instead.) */
+:is(p, li) > code { overflow-wrap: anywhere; }
+
 pre {
   background: var(--bg-secondary);
   border: 1px solid var(--border-default);
@@ -624,8 +696,14 @@ pre code { background: none; padding: 0; }
   margin: 24px 0;
 }
 
-.page-toc h4 {
+/* "On This Page" is an h2 so headings don't skip from the h1; it keeps the
+   look of the small label it was before. */
+.page-toc .toc-title {
   margin: 0 0 10px;
+  padding: 0;
+  border: 0;
+  font-weight: 600;
+  line-height: 1.6;
   font-size: 14px;
   color: var(--text-muted);
   text-transform: uppercase;
@@ -644,7 +722,7 @@ pre code { background: none; padding: 0; }
   padding: 3px 0;
   border-left: 2px solid transparent;
   padding-left: 12px;
-  transition: all .15s;
+  transition: color .15s, border-color .15s;
 }
 
 .page-toc a:hover {
@@ -882,13 +960,18 @@ pre code { background: none; padding: 0; }
 .footer-col { flex: 1 1 200px; min-width: 0; }
 .footer-col-author { flex: 2.2 1 320px; }
 
-.footer-col h5 {
+/* Footer column titles are h2s (they follow the page's last h2/h3), drawn
+   as small labels. */
+.footer-col .footer-heading {
+  padding: 0;
+  border: 0;
+  line-height: 1.6;
   font-size: 12px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: .06em;
   color: var(--text-muted);
-  margin-bottom: 10px;
+  margin: 0 0 10px;
 }
 
 .footer-col a {
@@ -1063,17 +1146,23 @@ tr:hover td { background: rgba(88,166,255,.03); }
 
 /* ── Responsive ── */
 @media (max-width: 900px) {
+  /* Closed, the drawer is hidden as well as moved off-screen, so its links
+     leave the Tab order. visibility flips only once the slide has finished. */
   .sidebar {
     transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform .3s ease, visibility 0s linear .3s;
   }
 
   .sidebar.open {
     transform: translateX(0);
+    visibility: visible;
+    transition: transform .3s ease, visibility 0s;
   }
 
   .main-content {
     margin-left: 0;
-    padding: 24px 20px 60px;
+    padding: calc(var(--header-height) + 24px) 20px 60px;
   }
 
   .site-footer {
@@ -1124,8 +1213,35 @@ tr:hover td { background: rgba(88,166,255,.03); }
   .menu-toggle { padding: 6px 8px; }
   .star-btn { padding: 6px 8px; }
   .search-btn { padding: 6px 8px; }
-  .search-btn .search-label { display: none; }
+  /* Hidden visually but kept as the button's name ("Search"). */
+  .search-btn .search-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-width: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
 }
+
+/* The narrowest phones (320px): the header needed 358px, which pushed the
+   menu button off-screen. Star keeps only its emoji and the bar gives up a
+   little padding, so the full wordmark still fits. */
+@media (max-width: 360px) {
+  .site-header { padding: 0 8px; gap: 4px; }
+  .header-logo { gap: 6px; }
+  .header-nav { gap: 4px; }
+  .star-btn svg { display: none; }
+  .star-btn, .search-btn, .menu-toggle { padding: 6px 7px; }
+}
+
+/* The background drifts for its first 5 seconds, then main.js adds .bg-still
+   and it stays put (WCAG 2.2.2). */
+.bg-still .bg-animation .cloud { animation-play-state: paused; }
+/* The rain columns set their animation inline (main.js), and that shorthand
+   would otherwise reset the play state to running. */
+.bg-still .code-rain > div { animation-play-state: paused !important; }
 
 /* ── Sidebar overlay on mobile ── */
 .sidebar-overlay {
@@ -1195,6 +1311,14 @@ tr:hover td { background: rgba(88,166,255,.03); }
 .skill-section h3 {
   margin-top: 0;
   font-size: 18px;
+}
+
+/* An h3 that sits straight under an h2 inside a skill section, drawn the way
+   the h4 it replaced was, so the outline no longer skips a level. */
+.skill-section h3.minor {
+  font-size: 16px;
+  margin: 20px 0 8px;
+  color: var(--text-primary);
 }
 
 /* ── Floating buttons: Home + Back to top ──
@@ -1293,7 +1417,8 @@ tr:hover td { background: rgba(88,166,255,.03); }
   right: calc(100% + 8px);
   padding: .5em .75em;
   border-radius: var(--radius);
-  background: var(--text-muted);
+  /* A fixed grey rather than --text-muted: white on it is 4.59:1. */
+  background: #6e7681;
   color: #fff;
   font: 400 12px/1.5 var(--font-sans);
   white-space: nowrap;
@@ -1335,4 +1460,11 @@ tr:hover td { background: rgba(88,166,255,.03); }
   .home-fab.visible:hover { transform: none; }
   .back-to-top::after,
   .home-fab::after { transform: translate(0, -50%); }
+  /* No drifting background, no drawer slide, no hover lifts. */
+  .bg-animation .cloud { animation: none; }
+  .sidebar, .sidebar.open { transition: none; }
+  .card:hover, .support-actions a:hover { transform: none; }
+  .search-modal[open] { animation-name: sm-fade; }
 }
+
+@keyframes sm-fade { from { opacity: 0; } to { opacity: 1; } }
