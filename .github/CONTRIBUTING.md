@@ -52,6 +52,7 @@ Every report fits one of the five types in the issue template:
 - **The text as the notes have it**, quoted, so it can still be found if the page changes
 - **An official source** for any content change: GitHub Docs for how a feature works, or the study guide for what the exam covers. A report without one may take longer, because every change is checked against the documentation before it goes in
 - **For bugs and device issues:** the steps to reproduce it, what you expected and what happened instead, the device, operating system and browser, and a screenshot if it shows the problem
+- **For an accessibility barrier:** any assistive technology you use, too, and a title that starts with "Accessibility:". The [accessibility statement](https://github.com/marcogrimaldi29/gh-900-study-notes/blob/main/.github/ACCESSIBILITY.md) lists what helps most
 - **Your proposed wording**, if you have it. With pull requests turned off, it's the closest thing to suggesting an edit directly
 
 ## 🚫 Out of Scope
@@ -64,7 +65,7 @@ To keep the notes accurate and the issue tracker useful, please don't open issue
 - **Anything private.** Issues are public, so leave out tokens, passwords, recovery codes, email addresses and the names of private repositories, organizations or enterprises, including in screenshots.
 - **Unofficial sources.** Practice-test sites, exam dump sites and AI chat answers, Copilot Chat included, aren't accepted as the source for a content change.
 - **Promotion.** Links to courses, products or services, affiliate links and paid placements won't be added.
-- **Security vulnerabilities.** Please [report these privately](https://github.com/marcogrimaldi29/gh-900-study-notes/security/advisories/new), as described in the [security policy](SECURITY.md), not in a public issue.
+- **Security vulnerabilities.** Please [report these privately](https://github.com/marcogrimaldi29/gh-900-study-notes/security/advisories/new), as described in the [security policy](https://github.com/marcogrimaldi29/gh-900-study-notes/blob/main/.github/SECURITY.md), not in a public issue.
 
 ## 🔄 What Happens Next
 
@@ -76,11 +77,11 @@ To keep the notes accurate and the issue tracker useful, please don't open issue
 
 ## 🤝 Code of Conduct
 
-By opening, commenting on or reacting to issues here, you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md). Comments that are abusive, spam or share live exam content may be hidden, edited or locked.
+By opening, commenting on or reacting to issues here, you agree to follow the [Code of Conduct](https://github.com/marcogrimaldi29/gh-900-study-notes/blob/main/.github/CODE_OF_CONDUCT.md). Comments that are abusive, spam or share live exam content may be hidden, edited or locked.
 
 ## 🔒 Security
 
-Found a security problem with the site or this repo? Please don't report it in a public issue. Use [Report a vulnerability](https://github.com/marcogrimaldi29/gh-900-study-notes/security/advisories/new) instead, so only you and I can see it. The [security policy](SECURITY.md) has the details.
+Found a security problem with the site or this repo? Please don't report it in a public issue. Use [Report a vulnerability](https://github.com/marcogrimaldi29/gh-900-study-notes/security/advisories/new) instead, so only you and I can see it. The [security policy](https://github.com/marcogrimaldi29/gh-900-study-notes/blob/main/.github/SECURITY.md) has the details.
 
 ---
 
