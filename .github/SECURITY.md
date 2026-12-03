@@ -41,7 +41,7 @@ If you can't use GitHub, send me a private message on [LinkedIn](https://www.lin
 - **A vulnerability inside an action or in Umami itself.** Report it to that project. If this repo uses an affected version, let me know as well.
 - **HTTP response headers set by GitHub Pages.** The repo can't change them.
 - **Automated scanner output** with no demonstrated impact on this site.
-- **An insecure pattern in the notes**, such as advice that would leave a personal access token in a repository, or a 2FA recommendation that's weaker than GitHub's own guidance. That's a content issue, so it's welcome as a public issue — see the [contributing guide](CONTRIBUTING.md).
+- **An insecure pattern in the notes**, such as advice that would leave a personal access token in a repository, or a 2FA recommendation that's weaker than GitHub's own guidance. That's a content issue, so it's welcome as a public issue — see the [contributing guide](https://github.com/marcogrimaldi29/gh-900-study-notes/blob/main/.github/CONTRIBUTING.md).
 
 ## ⏱️ What to Expect
 

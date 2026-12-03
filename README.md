@@ -146,7 +146,7 @@ These notes are hosted on **GitHub Pages** and published as a companion website:
 
 👉 **[🐙 GH-900 Study Notes](https://marcogrimaldi29.com/gh-900-study-notes/)**
 
-The site is a dependency-free front-end (HTML, CSS, vanilla JavaScript) with a **GitHub-dark design system**, a per-domain sidebar, in-page tables of contents, **site-wide search** (`Ctrl+K` or `/`) that jumps straight to the matching section, and mobile-friendly navigation. Content is organized by the official skills measured and is a structured, exam-focused summary based on the official [GH-900 Study Guide](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/gh-900) — every claim links to Microsoft Learn or GitHub Docs.
+The site is a dependency-free front-end (HTML, CSS, vanilla JavaScript) with a **GitHub-dark design system**, a per-domain sidebar, in-page tables of contents, **site-wide search** (`Ctrl+K` or `/`) that jumps straight to the matching section, mobile-friendly navigation, and keyboard and screen-reader support (see the [accessibility statement](.github/ACCESSIBILITY.md)). Content is organized by the official skills measured and is a structured, exam-focused summary based on the official [GH-900 Study Guide](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/gh-900) — every claim links to Microsoft Learn or GitHub Docs.
 
 ---
 
